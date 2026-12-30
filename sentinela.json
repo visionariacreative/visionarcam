@@ -1,0 +1,23 @@
+SENTINELASIG:MEYCIQDSEJFZfWe+swieadgeaCZvNWmKAceY0QRxeszV3D9AYQIhAPHcT7UdyEDapCz+/jM9wjUfhtmSi3UAseVBtRYy4b9g
+{
+  "enabled": true,
+  "minVersion": 0,
+  "forceUpdate": false,
+  "version": 119,
+  "versionName": "0.4.109",
+  "apkUrl": "",
+  "banner": "",
+  "message": "",
+  "changelog": "",
+  "offlineHours": 24,
+  "flags": {
+    "nuvem": false,
+    "demo": true
+  },
+  "targets": {
+    "XXXX-XXXX": {
+      "banner": "exemplo: mensagem só para este aparelho",
+      "flags": { "nuvem": true }
+    }
+  }
+}
