@@ -82,6 +82,11 @@
     transition: .2s;
   }
   .nav .links a:hover { color: var(--cyan); text-shadow: 0 0 12px rgba(0,229,255,.7); }
+  /* mobile: esconde so Recursos/Download — Painel fica visivel (pedido) */
+  @media (max-width: 640px) {
+    .nav .links a.hide-sm { display: none; }
+    .nav .links { gap: 10px; }
+  }
 
   /* ---------- hero ---------- */
   .hero { max-width: 1120px; margin: 0 auto; padding: 92px 22px 60px; position: relative; }
@@ -236,7 +241,6 @@
   .hidden { display: none !important; }
 
   @media (max-width: 640px) {
-    .nav .links { display: none; }
     .panel-wrap { padding: 22px 16px; }
     .hero { padding-top: 60px; }
   }
@@ -254,8 +258,8 @@
       <div class="logo-txt">VISIONAR<span>CAM</span></div>
     </a>
     <div class="links">
-      <a href="#recursos">Recursos</a>
-      <a href="#download">Download</a>
+      <a href="#recursos" class="hide-sm">Recursos</a>
+      <a href="#download" class="hide-sm">Download</a>
       <a href="painel.html">Painel</a>
     </div>
   </div>
