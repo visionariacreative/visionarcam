@@ -1,10 +1,10 @@
-SENTINELASIG:MEQCICHwRl/2PCYJE5YsR/Oij/weguIiRgg53rRWObUx02zfAiAtAA5Srq52kpk6GfV86b6/zpMhuGN0azHdZytu1D5hJg==
+SENTINELASIG:MEUCIBLIEGjOeMiW8nGTpdGVS2AHyX6+1bOFrsjUob5W+CawAiEA/Src0PmDWsQpU0bdORvmo6dnlRihZAvrEf38LrtH5v0=
 {
   "enabled": true,
   "minVersion": 0,
   "forceUpdate": false,
-  "version": 123,
-  "versionName": "0.4.113",
+  "version": 124,
+  "versionName": "0.4.114",
   "apkUrl": "",
   "banner": "",
   "message": "",
