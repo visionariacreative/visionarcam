@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel de Usuários — VisionarCam Monitor</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #070b12;
+    --panel: rgba(13, 20, 30, 0.78);
+    --cyan: #00e5ff;
+    --violet: #7c4dff;
+    --green: #00e676;
+    --red: #ff5370;
+    --amber: #ffab40;
+    --txt: #d7e3ee;
+    --dim: #7d8fa3;
+    --line: rgba(0, 229, 255, 0.16);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--bg); color: var(--txt);
+    font-family: 'Rajdhani', sans-serif;
+    min-height: 100vh; overflow-x: hidden;
+  }
+  .bg-grid {
+    position: fixed; inset: 0; z-index: -3;
+    background-image:
+      linear-gradient(rgba(0,229,255,.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,.05) 1px, transparent 1px);
+    background-size: 44px 44px;
+    animation: gridShift 14s linear infinite;
+  }
+  @keyframes gridShift { to { background-position: 44px 44px; } }
+  .bg-aurora {
+    position: fixed; inset: 0; z-index: -2; pointer-events: none;
+    background:
+      radial-gradient(600px 340px at 12% -5%, rgba(124,77,255,.20), transparent 60%),
+      radial-gradient(700px 380px at 88% 8%, rgba(0,229,255,.16), transparent 60%),
+      radial-gradient(900px 500px at 50% 110%, rgba(0,230,118,.08), transparent 65%);
+  }
+  .bg-scan {
+    position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .35;
+    background: repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 1px, transparent 1px 3px);
+  }
+  header {
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(10px); background: rgba(7,11,18,.72);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav { max-width: 1120px; margin: 0 auto; padding: 14px 22px; display: flex; align-items: center; gap: 18px; }
+  .logo { display: flex; align-items: center; gap: 11px; text-decoration: none; }
+  .logo-mark {
+    width: 34px; height: 34px; border-radius: 9px;
+    background: linear-gradient(135deg, var(--cyan), var(--violet));
+    box-shadow: 0 0 18px rgba(0,229,255,.55);
+    display: grid; place-items: center;
+    font-family: 'Orbitron'; font-weight: 900; color: #04121a; font-size: 17px;
+  }
+  .logo-txt { font-family: 'Orbitron'; font-weight: 700; font-size: 15px; letter-spacing: 2.5px; color: #eafcff; }
+  .logo-txt span { color: var(--cyan); }
+  .nav .links { margin-left: auto; display: flex; gap: 22px; align-items: center; }
+  .nav .links a {
+    color: var(--dim); text-decoration: none; font-weight: 600;
+    letter-spacing: 1.4px; font-size: 13.5px; text-transform: uppercase; transition: .2s;
+  }
+  .nav .links a:hover { color: var(--cyan); text-shadow: 0 0 12px rgba(0,229,255,.7); }
+  .nav .links a.back { color: var(--cyan); border: 1px solid var(--line); padding: 7px 14px; border-radius: 8px; }
+
+  main { max-width: 1080px; margin: 0 auto; padding: 56px 22px 80px; }
+  .tag {
+    display: inline-flex; align-items: center; gap: 9px;
+    border: 1px solid var(--line); border-radius: 999px; padding: 6px 16px;
+    font-family: 'JetBrains Mono'; font-size: 11.5px; color: var(--cyan);
+    letter-spacing: 2px; text-transform: uppercase; background: rgba(0,229,255,.05);
+  }
+  .tag .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); animation: pulse 1.6s infinite; }
+  @keyframes pulse { 50% { opacity: .35; } }
+  h1 {
+    font-family: 'Orbitron'; font-weight: 900; font-size: clamp(28px, 4.6vw, 46px);
+    margin: 20px 0 8px; letter-spacing: 1.5px;
+    background: linear-gradient(92deg, #ffffff 10%, var(--cyan) 55%, var(--violet) 95%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 22px rgba(0,229,255,.25));
+  }
+  .sub { color: var(--dim); font-size: 17px; font-weight: 500; margin-bottom: 34px; }
+
+  .panel-wrap {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 18px;
+    padding: 34px; position: relative; overflow: hidden;
+  }
+  .panel-wrap::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, var(--cyan), var(--violet), var(--green)); }
+
+  .login-box { max-width: 430px; margin: 8px auto; text-align: center; }
+  .login-box .lock { font-size: 40px; margin-bottom: 12px; filter: drop-shadow(0 0 16px rgba(0,229,255,.6)); }
+  .login-box h3 { font-family: 'Orbitron'; font-size: 19px; letter-spacing: 2px; color: #eafcff; margin-bottom: 8px; }
+  .login-box p { color: var(--dim); font-size: 15px; margin-bottom: 22px; }
+  .field { text-align: left; margin-bottom: 15px; }
+  .field label { display: block; font-family: 'JetBrains Mono'; font-size: 11.5px; letter-spacing: 1.6px; text-transform: uppercase; color: var(--cyan); margin-bottom: 7px; }
+  .field input {
+    width: 100%; padding: 13px 15px; border-radius: 10px;
+    background: rgba(4,9,14,.85); border: 1px solid var(--line);
+    color: var(--txt); font-family: 'Rajdhani'; font-size: 16.5px; font-weight: 600;
+    outline: none; transition: .2s;
+  }
+  .field input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(0,229,255,.14); }
+  .btn-login {
+    width: 100%; margin-top: 8px; background: linear-gradient(92deg, var(--cyan), #6ef0ff);
+    color: #04121a; border: none; font-family: 'Orbitron'; font-weight: 700;
+    font-size: 14px; letter-spacing: 1.8px; text-transform: uppercase; padding: 15px;
+    border-radius: 11px; cursor: pointer; transition: .2s;
+    box-shadow: 0 0 24px rgba(0,229,255,.35);
+  }
+  .btn-login:hover { box-shadow: 0 0 40px rgba(0,229,255,.6); transform: translateY(-2px); }
+  .btn-login:disabled { opacity: .55; cursor: wait; transform: none; }
+  .err-box {
+    display: none; margin-top: 15px; padding: 11px 14px; border-radius: 9px;
+    background: rgba(255,83,112,.1); border: 1px solid rgba(255,83,112,.5);
+    color: var(--red); font-family: 'JetBrains Mono'; font-size: 13px; text-align: left;
+  }
+
+  .dash-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 20px; }
+  .dash-head .who { font-family: 'JetBrains Mono'; font-size: 13px; color: var(--dim); }
+  .dash-head .who b { color: var(--cyan); }
+  .dash-head .spacer { flex: 1; }
+  .mini-btn {
+    font-family: 'Orbitron'; font-size: 11.5px; font-weight: 700; letter-spacing: 1.4px;
+    text-transform: uppercase; padding: 9px 17px; border-radius: 8px; cursor: pointer;
+    background: rgba(0,229,255,.06); border: 1px solid var(--line); color: var(--cyan); transition: .2s;
+  }
+  .mini-btn:hover { border-color: var(--cyan); box-shadow: 0 0 16px rgba(0,229,255,.3); }
+  .mini-btn.out { color: var(--dim); }
+  .mini-btn.out:hover { color: var(--red); border-color: rgba(255,83,112,.5); box-shadow: 0 0 16px rgba(255,83,112,.25); }
+
+  .tbl-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 13px; }
+  table { width: 100%; border-collapse: collapse; min-width: 720px; }
+  thead th {
+    font-family: 'JetBrains Mono'; font-size: 11.5px; letter-spacing: 1.6px;
+    text-transform: uppercase; color: var(--cyan); text-align: left; padding: 14px 16px;
+    background: rgba(0,229,255,.05); border-bottom: 1px solid var(--line);
+  }
+  tbody td { padding: 13px 16px; border-bottom: 1px solid rgba(255,255,255,.05); font-size: 15.5px; font-weight: 500; }
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr { transition: .15s; }
+  tbody tr:hover { background: rgba(0,229,255,.05); }
+  .mono { font-family: 'JetBrains Mono'; font-size: 13.5px; color: var(--dim); }
+  .chip { display: inline-block; padding: 3px 11px; border-radius: 999px; font-family: 'JetBrains Mono'; font-size: 12px; border: 1px solid; }
+  .chip.ok { color: var(--green); border-color: rgba(0,230,118,.5); background: rgba(0,230,118,.08); }
+  .chip.old { color: var(--amber); border-color: rgba(255,171,64,.5); background: rgba(255,171,64,.08); }
+  .empty { padding: 34px; text-align: center; color: var(--dim); font-family: 'JetBrains Mono'; font-size: 14px; }
+  .dash-status { font-family: 'JetBrains Mono'; font-size: 12.5px; color: var(--dim); margin-top: 13px; }
+  .dash-status b { color: var(--green); }
+
+  footer { border-top: 1px solid var(--line); margin-top: 40px; padding: 30px 22px; text-align: center; }
+  footer .logo-txt { font-size: 13px; }
+  footer p { color: var(--dim); font-size: 13.5px; margin-top: 10px; font-family: 'JetBrains Mono'; }
+  footer a { color: var(--cyan); text-decoration: none; }
+  .hidden { display: none !important; }
+  @media (max-width: 640px) { .nav .links a:not(.back) { display: none; } .panel-wrap { padding: 22px 16px; } }
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="bg-aurora"></div>
+<div class="bg-scan"></div>
+
+<header>
+  <div class="nav">
+    <a class="logo" href="index.html">
+      <div class="logo-mark">V</div>
+      <div class="logo-txt">VISIONAR<span>CAM</span></div>
+    </a>
+    <div class="links">
+      <a href="index.html#recursos">Recursos</a>
+      <a href="index.html#download">Download</a>
+      <a class="back" href="index.html">← Site</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="tag"><span class="dot"></span> acesso restrito · rls ativo</div>
+  <h1>PAINEL DE USUÁRIOS</h1>
+  <p class="sub">Aparelhos conectados ao VisionarCam Monitor — versão, apelido e última vez online.</p>
+
+  <div class="panel-wrap">
+    <!-- LOGIN -->
+    <div id="loginBox" class="login-box">
+      <div class="lock">🔐</div>
+      <h3>ACESSO RESTRITO</h3>
+      <p>Entre com suas credenciais para ver os aparelhos conectados.</p>
+      <form id="loginForm" autocomplete="on">
+        <div class="field">
+          <label for="email">E-mail</label>
+          <input id="email" type="email" autocomplete="username" required placeholder="seu@email.com">
+        </div>
+        <div class="field">
+          <label for="password">Senha</label>
+          <input id="password" type="password" autocomplete="current-password" required placeholder="••••••••">
+        </div>
+        <button class="btn-login" id="btnLogin" type="submit">Entrar no painel</button>
+      </form>
+      <div class="err-box" id="loginErr"></div>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="dashBox" class="hidden">
+      <div class="dash-head">
+        <div class="logo-mark" style="width:30px;height:30px;font-size:15px;">V</div>
+        <div class="who">sessão: <b id="sessEmail"></b></div>
+        <div class="spacer"></div>
+        <button class="mini-btn" id="btnRefresh">↻ Atualizar</button>
+        <button class="mini-btn out" id="btnLogout">Sair</button>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Nome</th>
+              <th>ID do aparelho</th>
+              <th>Versão</th>
+              <th>Apelido (app)</th>
+              <th>Última vez online</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="tblBody">
+            <tr><td colspan="6" class="empty">carregando…</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="dash-status" id="dashStatus">—</div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="logo-txt">VISIONAR<span>CAM</span> MONITOR</div>
+  <p>© 2026 · painel protegido por <a href="https://supabase.com" target="_blank" rel="noopener">Supabase Auth</a> · dados com RLS</p>
+</footer>
+
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const SUPABASE_URL = 'https://fuqiodjfjreejbxxwqln.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_VcWltvX3KvGDxXo1WTFc5Q_wwIZhMG-';
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const $ = (id) => document.getElementById(id);
+const loginBox = $('loginBox'), dashBox = $('dashBox');
+const loginErr = $('loginErr'), btnLogin = $('btnLogin');
+
+function mostrarErro(msg) {
+  loginErr.textContent = 'erro: ' + msg;
+  loginErr.style.display = 'block';
+}
+function limparErro() { loginErr.style.display = 'none'; }
+
+$('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  limparErro();
+  btnLogin.disabled = true; btnLogin.textContent = 'Verificando…';
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: $('email').value.trim(),
+    password: $('password').value,
+  });
+  btnLogin.disabled = false; btnLogin.textContent = 'Entrar no painel';
+  if (error) { mostrarErro(error.message); return; }
+  mostrarDashboard(data.user);
+});
+
+$('btnLogout').addEventListener('click', async () => {
+  await supabase.auth.signOut();
+  dashBox.classList.add('hidden');
+  loginBox.classList.remove('hidden');
+});
+
+async function carregarTabela() {
+  const tbody = $('tblBody');
+  const { data, error } = await supabase
+    .from('app_pings')
+    .select('device_id, version, version_name, nickname, nome_usuario, last_seen, last_seen_local')
+    .order('last_seen_local', { ascending: false });
+  if (error) {
+    tbody.innerHTML = '<tr><td colspan="6" class="empty">erro: ' + error.message + '</td></tr>';
+    $('dashStatus').textContent = 'falha ao carregar';
+    return;
+  }
+  if (!data || data.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6" class="empty">nenhum aparelho registrado ainda</td></tr>';
+    $('dashStatus').innerHTML = '0 aparelhos';
+    return;
+  }
+  const agora = Date.now();
+  tbody.innerHTML = data.map(r => {
+    const nome = (r.nome_usuario || '').trim() || '—';
+    const nick = (r.nickname || '').trim() || '—';
+    const ver = r.version_name || (r.version ? 'v' + r.version : '—');
+    const local = r.last_seen_local ? formatarLocal(r.last_seen_local) : '—';
+    let statusHtml = '<span class="chip old">offline</span>';
+    if (r.last_seen) {
+      const t = new Date(r.last_seen).getTime();
+      if (!isNaN(t) && agora - t < 10 * 60 * 1000) statusHtml = '<span class="chip ok">● online</span>';
+    }
+    return '<tr>' +
+      '<td><b>' + esc(nome) + '</b></td>' +
+      '<td class="mono">' + esc(r.device_id || '—') + '</td>' +
+      '<td class="mono">' + esc(ver) + '</td>' +
+      '<td>' + esc(nick) + '</td>' +
+      '<td class="mono">' + esc(local) + '</td>' +
+      '<td>' + statusHtml + '</td>' +
+      '</tr>';
+  }).join('');
+  $('dashStatus').innerHTML = '<b>' + data.length + '</b> aparelho(s) · atualizado às ' +
+    new Date().toLocaleTimeString('pt-BR');
+}
+
+function formatarLocal(iso) {
+  if (typeof iso === 'string' && iso.length >= 19) return iso.slice(0, 16).replace('T', ' ');
+  const d = new Date(iso);
+  if (isNaN(d)) return String(iso);
+  return d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function mostrarDashboard(user) {
+  loginBox.classList.add('hidden');
+  dashBox.classList.remove('hidden');
+  $('sessEmail').textContent = user?.email || '—';
+  carregarTabela();
+}
+$('btnRefresh').addEventListener('click', carregarTabela);
+
+supabase.auth.getSession().then(({ data }) => {
+  if (data?.session?.user) mostrarDashboard(data.session.user);
+});
+supabase.auth.onAuthStateChange((evt, session) => {
+  if (evt === 'SIGNED_OUT') {
+    dashBox.classList.add('hidden');
+    loginBox.classList.remove('hidden');
+  }
+});
+setInterval(() => { if (!dashBox.classList.contains('hidden')) carregarTabela(); }, 30000);
+</script>
+</body>
+</html>
