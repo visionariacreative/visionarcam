@@ -256,7 +256,7 @@
     <div class="links">
       <a href="#recursos">Recursos</a>
       <a href="#download">Download</a>
-      <a href="#painel">Painel</a>
+      <a href="painel.html">Painel</a>
     </div>
   </div>
 </header>
@@ -273,7 +273,7 @@
   </p>
   <div class="cta-row">
     <a class="btn btn-primary" href="#download">⬇ Baixar APK</a>
-    <a class="btn btn-ghost" href="#painel">⌁ Acessar painel</a>
+    <a class="btn btn-ghost" href="painel.html">⌁ Acessar painel</a>
   </div>
 </div>
 
@@ -311,176 +311,9 @@
   </div>
 </section>
 
-<!-- ============ PAINEL ============ -->
-<section id="painel">
-  <div class="sec-head"><span class="idx">03</span><h2>PAINEL DE USUÁRIOS</h2><div class="rule"></div></div>
-  <div class="panel-wrap">
-
-    <!-- LOGIN -->
-    <div id="loginBox" class="login-box">
-      <div class="lock">🔐</div>
-      <h3>ACESSO RESTRITO</h3>
-      <p>Entre com suas credenciais para ver os aparelhos conectados.</p>
-      <form id="loginForm" autocomplete="on">
-        <div class="field">
-          <label for="email">E-mail</label>
-          <input id="email" type="email" autocomplete="username" required placeholder="seu@email.com">
-        </div>
-        <div class="field">
-          <label for="password">Senha</label>
-          <input id="password" type="password" autocomplete="current-password" required placeholder="••••••••">
-        </div>
-        <button class="btn-login" id="btnLogin" type="submit">Entrar no painel</button>
-      </form>
-      <div class="err-box" id="loginErr"></div>
-    </div>
-
-    <!-- DASHBOARD -->
-    <div id="dashBox" class="hidden">
-      <div class="dash-head">
-        <div class="logo-mark" style="width:30px;height:30px;font-size:15px;">V</div>
-        <div class="who">sessão: <b id="sessEmail"></b></div>
-        <div class="spacer"></div>
-        <button class="mini-btn" id="btnRefresh">↻ Atualizar</button>
-        <button class="mini-btn out" id="btnLogout">Sair</button>
-      </div>
-      <div class="tbl-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Nome</th>
-              <th>ID do aparelho</th>
-              <th>Versão</th>
-              <th>Apelido (app)</th>
-              <th>Última vez online</th>
-              <th>Status</th>
-            </tr>
-          </thead>
-          <tbody id="tblBody">
-            <tr><td colspan="6" class="empty">carregando…</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div class="dash-status" id="dashStatus">—</div>
-    </div>
-
-  </div>
-</section>
-
 <footer>
   <div class="logo-txt">VISIONAR<span>CAM</span> MONITOR</div>
   <p>© 2026 · painel protegido por <a href="https://supabase.com" target="_blank" rel="noopener">Supabase Auth</a> · dados com RLS</p>
 </footer>
-
-<script type="module">
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-
-const SUPABASE_URL = 'https://fuqiodjfjreejbxxwqln.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_VcWltvX3KvGDxXo1WTFc5Q_wwIZhMG-';
-const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-const $ = (id) => document.getElementById(id);
-const loginBox = $('loginBox'), dashBox = $('dashBox');
-const loginErr = $('loginErr'), btnLogin = $('btnLogin');
-
-function mostrarErro(msg) {
-  loginErr.textContent = 'erro: ' + msg;   // causa exata, §6.5
-  loginErr.style.display = 'block';
-}
-function limparErro() { loginErr.style.display = 'none'; }
-
-// ---------- login ----------
-$('loginForm').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  limparErro();
-  btnLogin.disabled = true; btnLogin.textContent = 'Verificando…';
-  const { data, error } = await supabase.auth.signInWithPassword({
-    email: $('email').value.trim(),
-    password: $('password').value,
-  });
-  btnLogin.disabled = false; btnLogin.textContent = 'Entrar no painel';
-  if (error) { mostrarErro(error.message); return; }
-  mostrarDashboard(data.user);
-});
-
-$('btnLogout').addEventListener('click', async () => {
-  await supabase.auth.signOut();
-  dashBox.classList.add('hidden');
-  loginBox.classList.remove('hidden');
-});
-
-// ---------- painel ----------
-async function carregarTabela() {
-  const tbody = $('tblBody');
-  const { data, error } = await supabase
-    .from('app_pings')
-    .select('device_id, version, version_name, nickname, nome_usuario, last_seen, last_seen_local')
-    .order('last_seen_local', { ascending: false });
-  if (error) {
-    tbody.innerHTML = '<tr><td colspan="6" class="empty">erro: ' + error.message + '</td></tr>';
-    $('dashStatus').textContent = 'falha ao carregar';
-    return;
-  }
-  if (!data || data.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="6" class="empty">nenhum aparelho registrado ainda</td></tr>';
-    $('dashStatus').innerHTML = '0 aparelhos';
-    return;
-  }
-  const agora = Date.now();
-  tbody.innerHTML = data.map(r => {
-    const nome = (r.nome_usuario || '').trim() || '—';
-    const nick = (r.nickname || '').trim() || '—';
-    const ver = r.version_name || (r.version ? 'v' + r.version : '—');
-    const local = r.last_seen_local ? formatarLocal(r.last_seen_local) : '—';
-    // status: visto nos últimos 10 min = online
-    let statusHtml = '<span class="chip old">offline</span>';
-    if (r.last_seen) {
-      const t = new Date(r.last_seen).getTime();
-      if (!isNaN(t) && agora - t < 10 * 60 * 1000) statusHtml = '<span class="chip ok">● online</span>';
-    }
-    return '<tr>' +
-      '<td><b>' + esc(nome) + '</b></td>' +
-      '<td class="mono">' + esc(r.device_id || '—') + '</td>' +
-      '<td class="mono">' + esc(ver) + '</td>' +
-      '<td>' + esc(nick) + '</td>' +
-      '<td class="mono">' + esc(local) + '</td>' +
-      '<td>' + statusHtml + '</td>' +
-      '</tr>';
-  }).join('');
-  $('dashStatus').innerHTML = '<b>' + data.length + '</b> aparelho(s) · atualizado às ' +
-    new Date().toLocaleTimeString('pt-BR');
-}
-
-function formatarLocal(iso) {
-  // a coluna já vem no fuso do administrador (America/Recife) como texto
-  if (typeof iso === 'string' && iso.length >= 19) return iso.slice(0, 16).replace('T', ' ');
-  const d = new Date(iso);
-  if (isNaN(d)) return String(iso);
-  return d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-}
-function esc(s) {
-  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-}
-
-function mostrarDashboard(user) {
-  loginBox.classList.add('hidden');
-  dashBox.classList.remove('hidden');
-  $('sessEmail').textContent = user?.email || '—';
-  carregarTabela();
-}
-$('btnRefresh').addEventListener('click', carregarTabela);
-
-// sessão persistida + auto-refresh 30 s
-supabase.auth.getSession().then(({ data }) => {
-  if (data?.session?.user) mostrarDashboard(data.session.user);
-});
-supabase.auth.onAuthStateChange((evt, session) => {
-  if (evt === 'SIGNED_OUT') {
-    dashBox.classList.add('hidden');
-    loginBox.classList.remove('hidden');
-  }
-});
-setInterval(() => { if (!dashBox.classList.contains('hidden')) carregarTabela(); }, 30000);
-</script>
 </body>
 </html>
