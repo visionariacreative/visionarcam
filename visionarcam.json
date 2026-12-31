@@ -1,0 +1,23 @@
+SENTINELASIG:MEUCIBLIEGjOeMiW8nGTpdGVS2AHyX6+1bOFrsjUob5W+CawAiEA/Src0PmDWsQpU0bdORvmo6dnlRihZAvrEf38LrtH5v0=
+{
+  "enabled": true,
+  "minVersion": 0,
+  "forceUpdate": false,
+  "version": 124,
+  "versionName": "0.4.114",
+  "apkUrl": "",
+  "banner": "",
+  "message": "",
+  "changelog": "",
+  "offlineHours": 24,
+  "flags": {
+    "nuvem": false,
+    "demo": true
+  },
+  "targets": {
+    "XXXX-XXXX": {
+      "banner": "exemplo: mensagem só para este aparelho",
+      "flags": { "nuvem": true }
+    }
+  }
+}
